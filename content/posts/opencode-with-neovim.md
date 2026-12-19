@@ -1,7 +1,10 @@
 +++
-title = "OpenCode in Neovim's World"
+title = "How to Keep Unsaved Neovim Edits When OpenCode Changes a File"
 date = "2026-04-13"
-image = "/images/opencode-with-neovim.webp"
+summary = "Neovim shows W12. Your edit is in the buffer and OpenCode’s edit is on disk. Keep both."
+description = "Recover from Neovim’s W12 warning. Save your unsaved buffer separately, compare it with OpenCode’s changes and merge one line without losing the next."
+image = "opencode-with-neovim.webp"
+imageAlt = "Code in an editor pane beside a conversation with a coding agent."
 tags = [
   "opencode",
   "neovim",
@@ -14,86 +17,80 @@ categories = [
 ]
 +++
 
-I spent the better part of last week trying to find the perfect Neovim plugin for OpenCode. I wanted the full integration: inline ghost text, sidebar chats, and a dedicated keymap for every possible agent action. After cycling through three different experimental plugins, I realized I was doing it wrong.
+**Updated December 19, 2026.** With `autoread` enabled, Neovim [automatically reloads a file](https://neovim.io/doc/user/editing/#timestamp) when it detects a change on disk and the buffer has no unsaved edits. If both versions have changed, you need to resolve the conflict.
 
-The best way to use OpenCode with Neovim isn't through a plugin at all. It's by leaning into the terminal. Neovim was designed to live in the shell, and OpenCode is a world-class CLI tool. When you stop trying to force one inside the other, the workflow actually starts to make sense.
+If you're looking at [W12](https://neovim.io/doc/user/message/#W12) right now, choose **OK** to keep your unsaved text in Neovim. Both “Load” choices replace it with the file on disk. If you're already at a prompt asking whether to overwrite the changed file, answer `n`.
 
-## The setup
+Pause OpenCode and any autosave or formatting tools. Copy the file on disk to a fresh, private location from another terminal. In Neovim, use [`:saveas`](https://neovim.io/doc/user/editing/#%3Asaveas) with a different, unused filename to save the buffer. This changes the name of the file you're editing. Verify both copies before you continue. A second `:checktime` can be quiet even while the two versions still disagree.
 
-My current environment is intentionally simple. I run iTerm2 on macOS with a split-pane layout. Neovim stays in the top pane for editing, and OpenCode runs in a smaller pane at the bottom.
+## Two edits, one file
 
-This isn't just about aesthetics. By keeping OpenCode in its own shell, I get a persistent history of everything the agent has done. I don't have to toggle a sidebar or check a hidden buffer. If the agent ran a complex migration or a massive refactor, the logs are right there, staring back at me.
+I keep Neovim in the top pane of iTerm2 and OpenCode in a smaller pane below it. I can see the commands and [permission prompts](/posts/opencode-guardrails-permissions/). What I can't see in a terminal `git diff` is the line I've typed in Neovim and haven't saved.
 
-To make this feel cohesive, I use a few standard CLI tricks. I keep `opencode` in my path, and I've mapped a quick toggle in iTerm2 to jump between panes. No fancy Lua required, just standard terminal navigation that I already have in my muscle memory.
+Say you're changing the retry count in a client config. You've asked OpenCode to increase the timeout. You want both changes.
 
-## Why this beats a plugin
+Open Bash in two panes. The bottom shell will stand in for OpenCode so you can control exactly when the file changes. This exercise ran on macOS with Neovim 0.11.6 and 0.13.0.
 
-There's a temptation to want your AI assistant "aware" of your editor's state at all times. But OpenCode doesn't need to be inside your editor to understand your code. It reads the filesystem, respects your `.gitignore`, and follows the project structure perfectly from the shell.
+In the **bottom pane**, create a temporary directory and a two-line config.
 
-When you use a plugin, you're adding a layer of abstraction between you and the agent. If the plugin's UI doesn't expose a specific flag or a new tool, you're stuck waiting for an update. By using the CLI directly, you get the full power of the tool the second it's released.
-
-There's also the safety aspect. In my last post about [OpenCode's permission system](/posts/opencode-guardrails-permissions/), I talked about how critical it is to have guardrails. When the agent is running in a visible terminal pane, I see every `ask` prompt immediately. It doesn't get buried in a notification or a subtle UI change. I'm always one keystroke away from approving or rejecting a destructive command.
-
-## Reviewing what the agent did
-
-This is the most important part of the workflow. When you give an AI agent permission to edit your files, you become a reviewer. Neovim is an incredible tool for this, provided you have the right setup.
-
-The first thing you need is a way to handle file changes that happen outside the editor. Since OpenCode writes directly to disk, Neovim needs to know when to reload. I use this auto-reload snippet in my `init.lua`:
-
-```lua
-vim.opt.autoread = true
-vim.api.nvim_create_autocmd({"BufEnter", "FocusGained", "CursorHold"}, {
-  command = "if mode() != 'c' | checktime | endif",
-  pattern = {"*"},
-})
+```bash {linenos=false}
+lab=$(mktemp -d) &&
+  printf 'retries=2\ntimeout_ms=5\n' > "$lab/client.conf" &&
+  printf 'cd %q && nvim --clean client.conf\n' "$lab"
 ```
 
-With this, Neovim silently refreshes the buffer whenever OpenCode finishes a task. No "File changed on disk" prompts, just a seamless update.
+Run the command it prints in the **top pane**. If it didn't print a command, stop here. Keep the bottom shell open for the rest of the exercise.
 
-### Plugin setup
+In Neovim, press Esc, type `:set autoread` and press Enter. Leave the buffer untouched. In the bottom pane, change the timeout.
 
-I don't use much for the review phase, but these three plugins are non-negotiable. If you're using `lazy.nvim`, you can get them running with minimal config:
-
-```lua
-return {
-  -- Git integration and hunk management
-  {
-    'lewis6991/gitsigns.nvim',
-    config = function()
-      require('gitsigns').setup()
-    end
-  },
-  -- Better diff viewing
-  {
-    'sindrets/diffview.nvim',
-    config = function()
-      require('diffview').setup()
-    end
-  },
-  -- The classic git wrapper
-  'tpope/vim-fugitive',
-}
+```bash {linenos=false}
+printf 'retries=2\ntimeout_ms=50\n' > "${lab:?}/client.conf"
 ```
 
-If you prefer `packer.nvim`, it's the same idea: just `use 'tpope/vim-fugitive'` and the others. Most of these work great out of the box without any custom Lua.
+Run `:checktime` in Neovim. You should see `timeout_ms=50`. Neovim 0.13.0 [watches the filesystem](https://github.com/neovim/neovim/blob/v0.13.0/runtime/doc/news.txt#L279-L280), so you may see the new value before you type anything.
 
-Once the files are updated, I use `gitsigns.nvim` for a quick sanity check. I can jump between changed hunks using `]c` and `[c`, and preview the exact changes with `<leader>hp`. If the agent went off the rails, `<leader>hr` resets the hunk instantly. It's atomic, fast, and stays within my usual editing flow.
+## Leave one change unsaved
 
-For larger changes, I reach for `diffview.nvim`. Running `:DiffviewOpen` gives me a full-project view of every modification the agent made. I use `<Tab>` and `<S-Tab>` to walk through the file list, and I can stage (`s`) or unstage (`u`) changes directly in the panel. When I'm done reviewing, `:DiffviewClose` takes me right back to where I was.
+In Neovim, change the retry count on line one. Don't save.
 
-If I'm feeling old school, I'll use `:Gdiffsplit HEAD` from Fugitive to see a side-by-side diff of a specific file. There's something about the classic vim diff view that makes it easier to spot logic errors that a standard unified diff might miss.
+```vim {linenos=false}
+:1s/retries=2/retries=4/
+```
 
-## The end-to-end workflow
+In the bottom pane, increase the timeout again and keep a copy of the disk version.
 
-Here is how a typical feature implementation looks for me now:
+```bash {linenos=false}
+printf 'retries=2\ntimeout_ms=500\n' > "${lab:?}/client.conf" &&
+  cp "$lab/client.conf" "$lab/disk.conf"
+```
 
-1. **Prompt**: I tell OpenCode what I need in the bottom pane: `opencode "Refactor the user authentication logic to use JWT"`.
-2. **Execute**: I watch the agent work. I can see it searching files, running tests, and making edits.
-3. **Approve**: If it hits a gated command like `git commit`, I review the proposed message and hit `y` in the terminal.
-4. **Review**: I jump to the top pane. My buffers are already updated. I use `]c` to fly through the changes.
-5. **Verify**: If anything looks suspicious, I open `:DiffviewOpen` for a deeper look.
-6. **Finalize**: Once I'm happy, I run my test suite one last time from the shell and push.
+If W12 hasn't appeared yet, run `:checktime`. Choose **OK**. Check that Neovim still shows `retries=4` and `timeout_ms=50`. On disk, the retry count is still 2 and the timeout is 500.
 
-It's a pragmatic, visible, and incredibly fast way to work. You don't need a heavy IDE-like experience to get the benefits of AI coding. You just need a good editor, a solid terminal, and a tool like OpenCode that plays well with both.
+## Take just the first line
 
-Happy coding!
+Run these commands one at a time in Neovim. Stop if a command fails or asks to overwrite a file.
+
+1. `:saveas mine.conf` saves your version. You're now editing `mine.conf`.
+2. [`:vertical diffsplit client.conf`](https://neovim.io/doc/user/diff/#%3Adiffsplit) opens the file from disk alongside your copy.
+3. `:file` tells you which file you're about to change. Check that the active window is `client.conf` and shows `retries=2` and `timeout_ms=500`.
+
+Both lines differ. With the cursor on line one, a plain [`:diffget`](https://neovim.io/doc/user/diff/#%3Adiffget) took **both lines** from `mine.conf` in this example. The retry count looked right, but the timeout went back to 50.
+
+Give the command a range of one line instead.
+
+```vim {linenos=false}
+:1diffget
+```
+
+Look for `retries=4` and `timeout_ms=500` together in `client.conf`. If both are there, run `:write`.
+
+In the bottom pane, check the entire saved file against the expected result.
+
+```bash {linenos=false}
+printf 'retries=4\ntimeout_ms=500\n' | diff -u - "${lab:?}/client.conf" &&
+  printf 'Both edits survived.\n'
+```
+
+If the comparison fails, you still have `mine.conf` and `disk.conf` in the temporary directory.
+
+The one-line range works here because the same two settings occupy the same two lines in both files. On a real patch, inspect the whole diff. If both edits change the same setting, or one side deletes a block the other side edits, combine them by hand. Run the test that exercises that behavior before giving OpenCode another turn.

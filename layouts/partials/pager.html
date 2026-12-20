@@ -1,0 +1,24 @@
+{{- $paginator := partial "paginator" . -}}
+{{- if gt $paginator.TotalPages 1 }}
+  <nav class="pager" aria-label="Pagination">
+    {{- with $paginator.Prev }}
+      <a href="{{ .URL }}" class="pager_item pager_prev" rel="prev" aria-label="Previous page">
+        <svg class="icon icon_scale icon_invert" aria-hidden="true">
+          <use xlink:href="#double-arrow"></use>
+        </svg>
+      </a>
+    {{- else }}
+      <span aria-hidden="true"></span>
+    {{- end }}
+    <span>{{ $paginator.PageNumber }} of {{ $paginator.TotalPages }}</span>
+    {{- with $paginator.Next }}
+      <a href="{{ .URL }}" class="pager_item pager_next" rel="next" aria-label="Next page">
+        <svg class="icon icon_scale" aria-hidden="true">
+          <use xlink:href="#double-arrow"></use>
+        </svg>
+      </a>
+    {{- else }}
+      <span aria-hidden="true"></span>
+    {{- end }}
+  </nav>
+{{- end }}

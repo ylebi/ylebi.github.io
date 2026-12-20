@@ -1,7 +1,9 @@
 +++
 title = "How to Develop Kubernetes Operators from the Ground Up"
 date = "2024-04-30"
+description = "See how Kubernetes operators use custom resources and a reconciliation loop to manage applications, with a sample CRD and Go controller outline."
 image = "/images/kubernetes-operators-overview.webp"
+imageAlt = "A cloud controller connects to servers and other infrastructure."
 tags = [
 "kubernetes",
 "operator",

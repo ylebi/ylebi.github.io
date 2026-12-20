@@ -1,28 +1,26 @@
 {{ define "main" }}
-{{- $config := site.Params }}
-{{- $blog_dir := default "posts" $config.blogDir }}
-{{- $pages := where site.RegularPages "Type" "in" $config.mainSections }}
+{{- $blog_dir := default "posts" site.Params.blogDir }}
+{{- $paginator := partial "paginator" . }}
 <div class="wrap pt-2 mt-2">
-  {{- $paginator := .Paginate $pages -}}
-  {{- $size := $paginator.PagerSize }}
-  {{- $scratch := newScratch }}
+  <h1 class="visually-hidden">{{ .Title }}{{ if gt $paginator.PageNumber 1 }} — Page {{ $paginator.PageNumber }}{{ end }}</h1>
   {{- range $index, $value := $paginator.Pages }}
+  {{- if eq $index 1 }}<div class="grid-2 article_showcase">{{ end }}
   {{ $bg := partial "func/getImage" . }}
   <article class="article mb-2">
     <a href={{ $value.Permalink }} {{ if eq $index 0 }} class=grid-reverse {{ end }}>
       <div class=article_thumb style='background-image: url({{ $bg }})'></div>
       <div class="article_meta {{ if eq $index 0 }} center_y {{ end }}">
-        <time class="post_date">{{ dateFormat "January 02, 2006" $value.Date }}</time>
-        <h3 class="article_title">{{ $value.Title }}</h3>
+        <time class="post_date" datetime="{{ $value.Date.Format "2006-01-02" }}">{{ dateFormat "January 02, 2006" $value.Date }}</time>
+        <h2 class="article_title">{{ $value.Title }}</h2>
         <div class="article_excerpt {{ if eq $index 0 }} visible {{ end }}">
-        <p>{{ truncate 100 $value.Summary }}</p>
+        <p>{{ partial "excerpt" . | truncate 100 }}</p>
         </div>
       </div>
     </a>
   </article>
-  {{- if and (eq $index 0) (gt $size 1)  }}<div class="grid-2 article_showcase">{{ end }}
-  {{- if and (eq $index (add $size -1)) (gt $size 1) }}</div>{{ end }}
   {{- end }}
+  {{- if gt (len $paginator.Pages) 1 }}</div>{{ end }}
+  {{- partial "pager" . }}
 </div>
 <a href='{{ absURL (printf "%s/%s" $blog_dir "") }}' class=post_nav><span class=post_next>{{ T "archive_text" }}
   <svg class="icon icon_scale">

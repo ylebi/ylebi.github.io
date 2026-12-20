@@ -1,0 +1,19 @@
+{{- $published := .page.PublishDate.Format "2006-01-02T15:04:05Z07:00" -}}
+{{- $modified := .page.Lastmod.Format "2006-01-02T15:04:05Z07:00" -}}
+<meta property="article:published_time" content="{{ $published }}">
+<meta property="article:modified_time" content="{{ $modified }}">
+{{- $schema := dict
+  "@context" "https://schema.org"
+  "@type" "BlogPosting"
+  "mainEntityOfPage" .page.Permalink
+  "headline" .page.Title
+  "description" .description
+  "url" .page.Permalink
+  "datePublished" $published
+  "dateModified" $modified
+  "image" .image
+-}}
+{{- with .page.Params.author }}
+  {{- $schema = merge $schema (dict "author" (dict "@type" "Person" "name" .)) -}}
+{{- end }}
+<script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>

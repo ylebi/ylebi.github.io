@@ -19,3 +19,14 @@ keywords = [
       "Software",
       "Engineering",
     ]
+
+[tagNames]
+  adsense = "AdSense"
+  agent-instructions = "Agent instructions"
+  ai = "AI"
+  asd-ste100 = "ASD-STE100"
+  developer-tools = "Developer tools"
+  devops = "DevOps"
+  neovim = "Neovim"
+  opencode = "OpenCode"
+  sqlite = "SQLite"

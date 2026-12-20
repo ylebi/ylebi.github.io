@@ -1,7 +1,9 @@
 +++
 title = "How to Add Google AdSense to Your Hugo Website"
 date = "2024-04-20"
+description = "Add the Google AdSense script to a Hugo template, check the rendered page in your browser and verify the integration after deployment."
 image = "/images/how_to_add_google_adsense_to_your_hugo_website.webp"
+imageAlt = "A puzzle piece fits into a Hugo website on a desktop monitor."
 tags = [
 "hugo",
 "google",
@@ -17,7 +19,7 @@ Adding Google AdSense to your Hugo website can help you monetize your content an
 
 ## Step 1: Sign up for Google AdSense
 
-First, if you haven't already, sign up for a Google AdSense account at [www.google.com/adsense](www.google.com/adsense). Once your account is approved, you'll receive a code snippet to add AdSense to your website.
+First, if you haven't already, sign up for a Google AdSense account at [www.google.com/adsense](https://www.google.com/adsense/). Once your account is approved, you'll receive a code snippet to add AdSense to your website.
 
 ## Step 2: Generate AdSense Code
 
@@ -69,4 +71,4 @@ Log in to your Google AdSense account to monitor the performance of your ads, in
 
 That's it! You've successfully added Google AdSense to your Hugo website. Start earning revenue from your content through AdSense ads.
 
-![Diargram](/images/how-to-add-google-adsense-to-your-hugo-website-diargram.png)
+![Generate the AdSense code, add it to a Hugo template, deploy the site and verify the integration.](/images/how-to-add-google-adsense-to-your-hugo-website-diargram.png)

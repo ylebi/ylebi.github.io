@@ -1,0 +1,8 @@
+{{- /* Hugo caches the first paginated collection. Use the same selection for the head and the listing. */ -}}
+{{- $pages := .Pages -}}
+{{- if .IsHome -}}
+  {{- $pages = where site.RegularPages "Section" "in" site.MainSections -}}
+{{- else -}}
+  {{- $pages = where $pages "Section" "!=" "" -}}
+{{- end -}}
+{{- return .Paginate $pages.ByPublishDate.Reverse -}}

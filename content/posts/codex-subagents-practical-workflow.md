@@ -2,6 +2,7 @@
 title = "Codex Subagents: A Practical Workflow for Safer Changes"
 date = "2026-09-23"
 image = "codex-subagents-practical-workflow.webp"
+imageAlt = "A file search and a review checklist feed into the same code editor."
 description = "A practical guide to Codex subagents: configure a scout and reviewer, keep edits sequential, and get focused findings with file references."
 tags = ["codex", "ai", "developer-tools", "productivity"]
 categories = ["Development"]
@@ -137,7 +138,7 @@ The initial reviewer checks requirements and existing coverage. The later pass c
 
 For Codex code review, I'd read each finding as a claim to verify. Follow the file reference, trace the failure scenario, and compare it with the requirement. A confident report is still a report, not proof.
 
-If the scout and reviewer disagree, ask a narrower follow-up. Does filtering happen before pagination or after it? Which function owns the query? Resolve the disputed behavior before requesting another edit.
+If the scout and reviewer disagree, ask a narrower follow-up. [Does filtering happen before pagination or after it?](/posts/codex-pagination-regression-test/) Which function owns the query? Resolve the disputed behavior before requesting another edit.
 
 I'd also separate checks that ran from checks that were merely suggested. A read-only reviewer may identify missing coverage without executing commands that generate files. The implementer should run those checks and report failures or environment limitations plainly.
 

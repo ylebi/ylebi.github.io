@@ -1,0 +1,5 @@
+{{- $title := .Title -}}
+{{- if and (eq .Kind "term") (eq .Section "tags") -}}
+  {{- $title = index site.Params.tagNames .Data.Term | default $title -}}
+{{- end -}}
+{{- return $title -}}

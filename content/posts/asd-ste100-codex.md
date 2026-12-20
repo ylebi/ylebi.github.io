@@ -3,6 +3,7 @@ title = "Using ASD-STE100 Principles to Write Clearer Codex Prompts"
 date = "2026-10-11"
 description = "Use consistent terms, explicit actions, and short instructions to make coding-agent prompts easier to interpret."
 image = "/images/asd-ste100-codex.webp"
+imageAlt = "A laptop shows a long prompt beside four short instructions."
 tags = ["codex", "prompts", "agent-instructions", "asd-ste100"]
 categories = ["Development"]
 +++

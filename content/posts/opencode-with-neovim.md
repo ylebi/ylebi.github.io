@@ -1,6 +1,7 @@
 +++
 title = "How to Keep Unsaved Neovim Edits When OpenCode Changes a File"
 date = "2026-04-13"
+lastmod = "2026-12-19"
 summary = "Neovim shows W12. Your edit is in the buffer and OpenCode’s edit is on disk. Keep both."
 description = "Recover from Neovim’s W12 warning. Save your unsaved buffer separately, compare it with OpenCode’s changes and merge one line without losing the next."
 image = "opencode-with-neovim.webp"

@@ -1,6 +1,7 @@
 +++
 title = "How to Back Up SQLite and Test a Restore"
 date = "2026-04-06"
+lastmod = "2026-12-17"
 description = "Make a SQLite snapshot with .backup, restore it in a temporary directory, and catch a stale backup that passes an integrity check."
 summary = "Both SQLite backups pass the integrity check. Only one shows that job 42 finished."
 image = "sqlite3-backup-strategies.webp"

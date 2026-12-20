@@ -1,7 +1,9 @@
 +++
 title = "How to bootstrap Memcached-Operator"
 date = "2024-05-06"
+description = "Start a Memcached operator project with Operator SDK, define the replica count in a custom resource and plan the controller’s reconciliation loop."
 image = "/images/how-to-bootstrap-memcached-operator.webp"
+imageAlt = "A flowchart connects cloud services, servers and storage."
 tags = [
 "kubernetes",
 "operator",
@@ -180,7 +182,7 @@ kubectl get all
 
 ### Monitoring and Maintenance
 
-**Monitoring:** Implement logging and monitoring using Kubernetes tools like Prometheus and Grafana to track the health and performance of your operator and its managed instances.
+**Monitoring:** Implement [logging and monitoring](/posts/monitoring-and-logging-for-memcached-operator/) using Kubernetes tools like Prometheus and Grafana to track the health and performance of your operator and its managed instances.
 **Maintenance:** Regularly update the operator with new features, security patches, and Kubernetes API changes.
 
 ## Conclusion

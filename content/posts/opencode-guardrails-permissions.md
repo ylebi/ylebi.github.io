@@ -1,6 +1,7 @@
 +++
 title = "Which OpenCode Approvals Survive a Restart?"
 date = "2026-03-22"
+lastmod = "2026-12-19"
 summary = "OpenCode 2.6.4 remembered a Git approval after a restart. Version 1.18.23 asked again."
 description = "Test what OpenCode remembers after you approve a shell command and how to get a prompt before it reads a file outside your project."
 image = "opencode-with-neovim.webp"

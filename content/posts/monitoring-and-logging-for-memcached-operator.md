@@ -1,7 +1,9 @@
 +++
 title = "Monitoring and Logging for Memcached-Operator"
 date = "2024-05-16"
+description = "Explore Prometheus metrics, Grafana dashboards, alerts and log collection for a Memcached operator running on Kubernetes."
 image = "/images/monitoring-and-logging-for-memcached-operator.webp"
+imageAlt = "A monitoring dashboard connected to three servers."
 tags = [
 "kubernetes",
 "operator",

@@ -1,0 +1,6 @@
+{{- /* Preserve an author's summary. Prefer the description to an auto-generated excerpt. */ -}}
+{{- $text := .Summary -}}
+{{- if and .Description (not .Params.summary) -}}
+  {{- $text = .Description -}}
+{{- end -}}
+{{- return ($text | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace) -}}

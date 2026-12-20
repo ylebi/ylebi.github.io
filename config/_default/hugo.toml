@@ -5,8 +5,10 @@ title = "Lebi's reflections"
 # comment out line below, and uncomment the line after it if you prefer to load the theme normally
 theme = ["github.com/onweru/newsroom"] # edit this if you'ld rather use a fork of this repo
 canonifyurls = true
-paginate = 6
 enableRobotsTXT = true
+
+[pagination]
+  pagerSize = 6
 
 [permalinks]
   pages = ':contentbasename/'

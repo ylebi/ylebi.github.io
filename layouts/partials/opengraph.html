@@ -1,0 +1,46 @@
+{{- $isPost := and .IsPage (eq .Section site.Params.blogDir) -}}
+{{- $canonical := .Permalink -}}
+{{- $title := partial "display-title" . -}}
+{{- $description := .Description -}}
+{{- if in (slice "home" "section" "taxonomy" "term") .Kind -}}
+  {{- $pager := partial "paginator" . -}}
+  {{- $canonical = $pager.URL | strings.TrimPrefix "/" | absURL -}}
+  {{- if eq .Kind "term" -}}
+    {{- $description = $description | default (printf "Browse posts in the %s %s on %s." $title .Data.Singular site.Title) -}}
+    {{- $title = printf "%s · %s" $title .Parent.Title -}}
+  {{- else -}}
+    {{- $description = $description | default (printf "Browse %s on %s." (lower .Title) site.Title) -}}
+  {{- end -}}
+  {{- if gt $pager.PageNumber 1 -}}
+    {{- $title = printf "%s — Page %d" $title $pager.PageNumber -}}
+    {{- $description = printf "Page %d of %d. %s" $pager.PageNumber $pager.TotalPages $description -}}
+  {{- end -}}
+{{- else if not $description -}}
+  {{- $description = partial "excerpt" . | truncate 160 | htmlUnescape -}}
+{{- end -}}
+{{- $cover := cond (isset .Params "image") . site.Home -}}
+{{- $image := partial "func/getImage" $cover -}}
+<title>{{ $title }}{{ if not .IsHome }} | {{ site.Title }}{{ end }}</title>
+<link rel="canonical" href="{{ $canonical }}">
+<meta name="description" content="{{ $description }}">
+<meta property="og:type" content="{{ cond $isPost "article" "website" }}">
+<meta property="og:locale" content="{{ default "en_US" site.Params.locale }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $description }}">
+<meta property="og:url" content="{{ $canonical }}">
+<meta property="og:image" content="{{ $image }}">
+<meta name="twitter:card" content="summary_large_image">
+{{- with site.Params.twitter }}
+  <meta name="twitter:creator" content="{{ . }}">
+{{- end }}
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $description }}">
+<meta name="twitter:image" content="{{ $image }}">
+{{- with $cover.Params.imageAlt }}
+  <meta property="og:image:alt" content="{{ . }}">
+  <meta name="twitter:image:alt" content="{{ . }}">
+{{- end }}
+{{- if $isPost }}
+  {{- partial "post-metadata" (dict "page" . "description" $description "image" $image) }}
+{{- end }}

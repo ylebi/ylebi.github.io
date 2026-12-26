@@ -1,9 +1,9 @@
 +++
 title = "Which OpenCode Approvals Survive a Restart?"
 date = "2026-03-22"
-lastmod = "2026-12-19"
-summary = "OpenCode 2.6.4 remembered a Git approval after a restart. Version 1.18.23 asked again."
-description = "Test what OpenCode remembers after you approve a shell command and how to get a prompt before it reads a file outside your project."
+lastmod = "2026-12-26"
+summary = "OpenCode V2 kept a Git approval after a restart. Here’s how to undo one “Always allow” approval."
+description = "See which OpenCode approvals survive a restart, undo one “Always allow” approval in V2 and check that the next Git command prompts again."
 image = "opencode-with-neovim.webp"
 imageAlt = "Code in an editor pane beside a conversation with a coding agent."
 tags = [
@@ -18,6 +18,8 @@ categories = [
 +++
 
 **Correction, December 18, 2026.** I wrote that restarting OpenCode cleared an “Always allow” approval. OpenCode 2.6.4 remembered the approval for `git status --short` after a restart. It also read a file outside the repository without asking. If you copied my original config, check both behaviors.
+
+Already approved too much? [Undo one “Always allow” approval in V2](#how-do-i-undo-always-allow-in-opencode-v2).
 
 ## What does “always” mean?
 
@@ -96,11 +98,69 @@ Show the output. Do nothing else.
 
 At each step, check the tool log for a fresh command and look for `?? marker.txt` in the output. An answer from memory tells you nothing about permissions. If the first command runs without asking, stop and check automatic approvals and any global or agent-specific rules.
 
-If you approved too much in a real V2 project, `ask` alone won't undo it. If the last matching rule says `deny`, [the saved approval can't override it](https://opencode.ai/docs/permissions/#approvals). To revoke the approval itself, use the [experimental permissions API](https://opencode.ai/docs/build/api#permission) to list saved permissions for the project. Check the project, action and pattern before removing the entry by ID. List the permissions again to confirm it's gone.
+## How do I undo “Always allow” in OpenCode V2?
+
+The scratch config already says `ask`. OpenCode still runs `git status --short` because it saved `git status *`. A [final matching `deny` rule](https://opencode.ai/docs/permissions/#approvals) blocks the command, but the saved approval stays in place.
+
+**In a real project**, skip the scratch setup and the extra approval below. Quit OpenCode and [find the saved pattern](#find-the-saved-pattern) in the project and database where you gave the approval. Removing `git status *` revokes the approval for both `--short` and `--porcelain`.
+
+**In the scratch project**, give yourself a second approval to keep. Ask OpenCode to run `git log -1 --oneline` once. Highlight “Always allow”, check that the pattern is `git log *` and confirm. Restart with `opencode --standalone`. Ask for `git status --short` and `git log -1 --oneline` separately. Both should run without asking.
+
+Quit OpenCode. Stay in the same terminal and repository so you keep the same `OPENCODE_DB`.
+
+### Find the saved pattern
+
+[`opencode api`](https://opencode.ai/docs/cli/commands/#api) calls the [experimental permissions API](https://opencode.ai/docs/build/api#permission). Each `--standalone` call starts its own private server. You'll need `jq` for the examples below.
+
+```bash {linenos=false}
+pwd -P
+opencode debug paths db
+opencode api --standalone GET /api/location |
+  jq '{directory, projectID: .project.id}'
+opencode api --standalone GET /api/permission/saved |
+  jq '[.data[] | {projectID, action, resource, id}]'
+```
+
+Check that `directory` matches `pwd -P` and the database is the one you used. In the scratch test, that's `$lab/permissions.db`. The saved list defaults to the current project.
+
+Match **all three** fields before you copy an ID. In the scratch project, `projectID` must match the ID from `/api/location`, `action` must be `shell` and `resource` must be `git status *`. The first entry in the test was `git log *`. If you can't identify the exact approval, stop here.
+
+### Remove one approval
+
+Copy the full `id` starting with `psv_` from the matching entry. Replace `PASTE_ID_HERE` with it. The delete request takes only this ID.
+
+```bash {linenos=false}
+opencode api --standalone DELETE /api/permission/saved/PASTE_ID_HERE
+```
+
+The command printed nothing. Repeating it with the same, now missing ID also printed nothing and exited successfully. List the approvals again.
+
+```bash {linenos=false}
+opencode api --standalone GET /api/permission/saved |
+  jq '[.data[] | {projectID, action, resource, id}]'
+```
+
+Check that the selected ID is gone and the other entries are unchanged. In the scratch project, `git log *` should still have its original ID. If you removed the only approval in a real project, expect `[]`. A blank terminal or an error doesn't confirm anything.
+
+### Check the next command
+
+In a real project, restart OpenCode. If the command is set to `ask`, you can reject the next request when it appears.
+
+In the scratch repository, use `opencode --standalone` again. Ask for each command separately. Choose “Allow once” at each prompt so you don't save the pattern again.
+
+Check the tool log against the results below. OpenCode 2.6.4 on macOS gave the same results through ACP and in the terminal UI. A local stand-in for the model requested the commands in both tests.
+
+| Command                  | Asked again? | What to look for in the output |
+| ------------------------ | ------------ | ------------------------------ |
+| `git status --short`     | Yes          | `?? marker.txt`                |
+| `git log -1 --oneline`   | No           | The `Permission test` commit   |
+| `git status --porcelain` | Yes          | `?? marker.txt`                |
+
+If both `status` and `log` ask, check the project and database. Switching to an empty database can make it look like you fixed the problem. If `status` still runs silently, look for a broader saved pattern, an `allow` rule or automatic approvals.
 
 ## Can OpenCode read the file next door?
 
-Copy the absolute path printed next to `Outside file` into this request.
+Back in the scratch project, copy the absolute path printed next to `Outside file` into this request.
 
 ```text {linenos=false}
 Use the read tool to show the contents of this file.
